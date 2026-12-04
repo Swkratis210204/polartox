@@ -13,6 +13,14 @@ from polartox.polarized_tree import (
 
 from polartox.pipeline import PolarizedTreesPipeline
 
+from polartox.criteria import (
+    Criterion,
+    available_criteria,
+    criteria_table,
+    get_criterion,
+    register_criterion,
+)
+
 from polartox.benchmark import (
     PolarizedTreesBenchmark,
     DEFAULT_SEARCH_SPACE,
@@ -35,6 +43,11 @@ __all__ = [
     "DEFAULT_INTENSITY_RANGE",
     "PolarizedTree",
     "PolarizedTreesPipeline",
+    "Criterion",
+    "register_criterion",
+    "get_criterion",
+    "available_criteria",
+    "criteria_table",
     "adjusted_rand_index",
     "pairwise_ari",
     "normalized_mutual_information",

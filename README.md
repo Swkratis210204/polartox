@@ -4,7 +4,7 @@ NLP toolkit for **annotator polarization research**. Provides tools for
 synthetic annotation-data generation, Polarized Trees analysis, and
 systematic hyperparameter benchmarking.
 
-**[Project website](https://swkratis210204.github.io/polartox/)** &mdash; overview, the five modules, and nDFU explained.
+**[Project website](https://swkratis210204.github.io/polartox/)** &mdash; overview, the six modules, and nDFU explained.
 
 ## Install
 
@@ -17,11 +17,12 @@ pip install polartox
 ```text
 polartox/
 ├── polartox/          installable Python package
-├── modules/           the five modules: demos, READMEs and experiments
+├── modules/           the six modules: demos, READMEs and experiments
 │   ├── data_gen/          synthetic-data generation demos and materials
 │   ├── tree_module/       single-tree (PolarizedTree) demo
 │   ├── polarized_trees/   pipeline / corpus-level Polarized Trees demos and research materials
 │   ├── peg_comparison/    comparing the PEG formulations: demo and README
+│   ├── criteria_comparison/  PEG against established split criteria on DICES: notebook, README, results
 │   └── benchmarks/        synthetic benchmark and paper reproducibility code
 ├── Dices/             real-data (DICES-350/990) end-to-end inference notebook
 ├── tests/             package, benchmark and regression tests
@@ -43,7 +44,8 @@ It provides:
 - `polartox.polarized_tree` — single-tree construction (`PolarizedTree`, `detect_polarized_subgroups`);
 - `polartox.pipeline` — corpus-level orchestration (`PolarizedTreesPipeline`);
 - `polartox.benchmark` — hyperparameter search and model selection;
-- `polartox.peg_comparison` — comparison of the PEG formulations on the same corpora (`PEGComparison`, `pairwise_ari`).
+- `polartox.peg_comparison` — comparison of the PEG formulations (and other split criteria) on the same corpora (`PEGComparison`, `pairwise_ari`);
+- `polartox.criteria` — the split criteria a tree can use besides PEG (`criterion=`): variance reduction, JSD, Wasserstein, gain ratio, KL, your own.
 
 ### `modules/data_gen/`
 
@@ -154,7 +156,8 @@ with `pip install polartox`, so they use the *released* package; use
 | `polartox.polarized_tree` | Single-tree construction (`PolarizedTree`, `detect_polarized_subgroups`) | Stable |
 | `polartox.pipeline` | Corpus-level orchestration (`PolarizedTreesPipeline`) | Stable |
 | `polartox.benchmark` | Hyperparameter search and model selection for Polarized Trees | Stable |
-| `polartox.peg_comparison` | Comparison of the PEG formulations: recovery, tree shape, ARI | Stable |
+| `polartox.peg_comparison` | Comparison of the PEG formulations and other criteria: recovery, tree shape, ARI | Stable |
+| `polartox.criteria` | Pluggable split criteria (`criterion=`), registry and thresholds | New |
 
 ## `polartox.datagen`
 
@@ -266,6 +269,26 @@ comparison.overview()
 ```
 
 See [`modules/peg_comparison/README.md`](modules/peg_comparison/README.md).
+
+## `polartox.criteria`
+
+PEG is one split score among others. `polartox.criteria` holds a registry of split criteria with one signature,
+`score(node, groups) -> (gain, spread)` (the rating histograms of the node and of the subgroups of a split): the five PEG
+formulations (`peg_min`, ...), variance reduction (CART), JSD (= entropy gain, ID3), Wasserstein, gain ratio (C4.5) and
+KL from the node, each with the threshold used in the paper. Any of them, or your own function, plugs into the same tree:
+
+```python
+from polartox import PolarizedTree, PEGComparison, register_criterion, criteria_table
+
+PolarizedTree.build(data, dims, min_size, h=0.02, max_depth=4, scale=3, criterion="jsd", relative_h=False)
+PEGComparison(corpora, dims, scale=3, variants=["min", "harmonic", "jsd", "kl"]).run(setting)
+register_criterion("mine", my_score, h=0.1, relative_h=True)      # then criterion="mine" works everywhere
+criteria_table()                                                  # what is registered, with its threshold
+```
+
+`PolarizedTreesPipeline` takes the same `criterion=`, and `PEGComparison` accepts criteria next to PEG formulations in
+`variants` (a criterion on another scale than nDFU runs with its own threshold; see `thresholds`). The paper's comparison
+on DICES is in [`modules/criteria_comparison/`](modules/criteria_comparison/README.md).
 
 ## Testing
 

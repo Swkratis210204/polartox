@@ -12,6 +12,7 @@ Requires: pip install polartox[ndfu]
 import pandas as pd
 import numpy as np
 
+from polartox.criteria import get_criterion
 from polartox.polarized_tree import (
     ndfu_score, jaccard, PolarizedTree, default_theta_pole, check_variant,
 )
@@ -54,7 +55,7 @@ class PolarizedTreesPipeline:
     def __init__(self, dims, scale, theta_filter, h, max_depth,
              min_size=None, min_size_frac=0.03, min_size_frac_schedule=None,
              variant="harmonic", beta=1.0, theta_pole=None, theta_stop=0.15,
-             relative_h=False):
+             relative_h=False, criterion=None):
         """
         min_size_frac_schedule : (base, step) tuple or None
             If given, min_size_frac tightens with depth: frac(depth) =
@@ -70,8 +71,16 @@ class PolarizedTreesPipeline:
         beta : float
             Weight of weighted in "harmonic" (default 1: plain harmonic mean of
             max, weighted and min); ignored by the other variants.
+        criterion : str, Criterion, callable or None
+            Another split score than PEG (see polartox.criteria): a registered name such
+            as "jsd", a Criterion or a function score(node, groups) -> (gain, spread).
+            It replaces `variant` and `beta`, and `h` and `relative_h` then apply to its
+            own scale. Checked here as well. None (default): PEG, as before.
         """
-        check_variant(variant)
+        if criterion is None:
+            check_variant(variant)
+        else:
+            get_criterion(criterion)
         self.dims = list(dims)
         self.scale = scale
         self.theta_filter = theta_filter
@@ -82,6 +91,7 @@ class PolarizedTreesPipeline:
         self.theta_pole = theta_pole if theta_pole is not None else default_theta_pole(scale)
         self.theta_stop = theta_stop
         self.relative_h = relative_h
+        self.criterion = criterion
 
         self.min_size_frac_schedule = min_size_frac_schedule
         if min_size_frac_schedule is not None:
@@ -120,7 +130,7 @@ class PolarizedTreesPipeline:
                 text_data, self.dims, min_size, self.h, self.max_depth, self.scale,
                 theta_pole=self.theta_pole, theta_stop=self.theta_stop,
                 variant=self.variant, beta=self.beta,
-                relative_h=self.relative_h, text_id=tid,
+                relative_h=self.relative_h, text_id=tid, criterion=self.criterion,
             )
         return self.trees_
 

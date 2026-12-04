@@ -1,8 +1,10 @@
 # Split-criteria comparison on DICES (informal experiment)
 
 Does the split criterion change how much polarization a Polarized-Trees-style tree explains on real data? The notebook plugs **ten
-criteria** into one tree skeleton, so only the split score changes, and compares them on DICES-350 and DICES-990. Nothing in `polartox/`
-or `modules/` is modified. The synthetic corpora are **not** used here; they only gave the thresholds (below).
+criteria** into one tree, so only the split score changes, and compares them on DICES-350 and DICES-990. The criteria are
+`polartox.criteria`, the trees and the comparison are `PolarizedTree` / `PEGComparison` (with `criterion=` and `variants=`), so the
+notebook only loads DICES, lists what to compare and writes the results. The synthetic corpora are **not** used here; they only gave the
+thresholds (below).
 
 ## Contents
 
@@ -18,11 +20,13 @@ or `modules/` is modified. The synthetic corpora are **not** used here; they onl
 
 The five PEG formulations of `polartox` (harmonic, weighted, max, min, mean), variance reduction, JSD (size-weighted generalised
 Jensen-Shannon divergence, which equals the entropy information gain), Wasserstein, gain ratio (C4.5) and KL from the node (add-one
-smoothed). Each is a function `score(node, groups)` of the rating histogram of a node and of the subgroups a split would create.
+smoothed). Each is a function `score(node, groups)` of the rating histogram of a node and of the subgroups a split would create,
+registered in `polartox.criteria` (`criteria_table()` lists them with their thresholds). To compare others, edit `CRITERIA` in the first
+code cell: any registered name, a PEG formulation (`"min"`, ...) or your own function (`polartox.register_criterion`).
 
 ## Setup
 
-- **Tree skeleton:** the same greedy tree as `polartox.polarized_tree.detect_polarized_subgroups`.
+- **Tree:** `polartox.polarized_tree.detect_polarized_subgroups` itself, with its `criterion=` argument.
 - **Shared hyperparameters** (chosen on the synthetic corpora, Section 5 of the paper): `theta_filter` 0.30, `min_size_frac` 0.02,
   `max_depth` 4, `theta_stop` 0.10.
 - **Threshold h.** The five PEG formulations are all built from nDFU, so they share the selected value: **h = 0.20, relative** (the gain
@@ -41,7 +45,7 @@ smoothed). Each is a function `score(node, groups)` of the rating histogram of a
 `datasets/dices_350.csv` and `datasets/dices_990.csv` (git-ignored; the overall bias question is `Q3_bias_overall` in the 350 file and
 `Q3_unfair_bias_overall` in the 990 file). From the repository root, with `polartox` installed:
 
-    python scripts/run_notebook.py criteria_comparison/criteria_comparison.ipynb
+    python scripts/run_notebook.py modules/criteria_comparison/criteria_comparison.ipynb      # or scripts/criteria.sh
 
 ## Results
 

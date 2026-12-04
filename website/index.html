@@ -341,8 +341,8 @@
 <section id="modules">
   <div class="wrap">
     <div class="section-head prose">
-      <p class="eyebrow">Five modules</p>
-      <h2>Generate the data you can validate against, build one tree or a corpus of them, tune it, then compare the PEG formulations.</h2>
+      <p class="eyebrow">Six modules</p>
+      <h2>Generate the data you can validate against, build one tree or a corpus of them, tune it, compare the PEG formulations, then plug in other split criteria.</h2>
     </div>
     <div class="modgrid">
 
@@ -424,6 +424,18 @@ cmp.run(bench.top_configs_.head(<span class="st">3</span>))
 cmp.overview()       <span class="c1"># recovery and tree shape per formulation</span>
 cmp.ari_matrix()     <span class="c1"># do they split annotators the same way?</span>
 cmp.disagreement()   <span class="c1"># the texts on which they differ most</span></pre>
+      </div>
+
+      <div class="modcard wide">
+        <div><span class="path">polartox.criteria</span></div>
+        <span class="status">new</span>
+        <p class="desc">PEG is one split score among others. The split score is pluggable: a registry of criteria with one signature, <code>score(node, groups)</code>, holds the five PEG formulations and five established scores (variance reduction, entropy gain / JSD, Wasserstein, gain ratio, KL from the node), each with the threshold used in the paper. Pass any of them, or your own function, as <code>criterion=</code> to the tree, the pipeline or <code>PEGComparison</code>, and compare it with PEG in the same tree.</p>
+        <pre class="code"><span class="kw">from</span> polartox <span class="kw">import</span> PEGComparison, register_criterion
+
+cmp = PEGComparison(corpora, dims, scale=<span class="st">3</span>,
+                    variants=[<span class="st">"min"</span>, <span class="st">"harmonic"</span>, <span class="st">"jsd"</span>, <span class="st">"kl"</span>])
+cmp.run(setting)     <span class="c1"># PEG uses the setting's h; jsd and kl their own threshold</span>
+register_criterion(<span class="st">"mine"</span>, my_score, h=<span class="num">0.1</span>, relative_h=<span class="kw">True</span>)</pre>
       </div>
 
     </div>
@@ -538,6 +550,7 @@ score = dfu(hist)  <span class="c1"># 0 = agreement, ~1 = split</span></pre>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/polarized_trees/trees_demo.ipynb">Notebook &mdash; full pipeline &amp; F/C/P</a>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/benchmarks/notebooks/treesbenchmark.ipynb">Notebook &mdash; hyperparameter benchmark</a>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/peg_comparison/peg_comparison_demo.ipynb">Notebook &mdash; comparing the PEG formulations</a>
+      <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/criteria_comparison/criteria_comparison.ipynb">Notebook &mdash; PEG against established split criteria</a>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/benchmarks/notebooks/resultsexploration.ipynb">Notebook &mdash; exploring the benchmark results</a>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/modules/benchmarks/notebooks/pegcomparison.ipynb">Notebook &mdash; PEG comparison on the benchmark</a>
       <a href="https://github.com/Swkratis210204/polartox/blob/main/Dices/DICES_polarized_trees_end_to_end.ipynb">Notebook &mdash; real-data inference (DICES)</a>

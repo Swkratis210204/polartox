@@ -133,7 +133,7 @@ def detect_polarized_subgroups(
     data, dims, min_size, h, max_depth, scale,
     theta_pole=None, theta_stop=0.15, variant="harmonic", beta=1.0,
     relative_h=False,
-    verbose=False, return_tree=False,
+    verbose=False, return_tree=False, criterion=None,
 ):
     """
     Greedily split one text's annotators by the dimension with the highest
@@ -176,6 +176,14 @@ def detect_polarized_subgroups(
         Print each node's nDFU and rating histogram while building.
     return_tree : bool
         If True, return (leaves, root) instead of just the leaves.
+    criterion : str, Criterion, callable or None
+        Another split score than PEG (see polartox.criteria): a registered name such as
+        "jsd" or "kl", a Criterion, or a function score(node, groups) -> (gain, spread)
+        of the rating histograms of the node and of its subgroups. It replaces `variant`
+        and `beta`; a node's "peg" entry then holds the winning gain, and with
+        relative_h the comparison with h is gain / spread, the node's own spread on the
+        score's scale. The PEG criteria ("peg_min", ...) give the same trees as
+        `variant`. None (default): PEG, as before.
 
     Returns
     -------
@@ -183,7 +191,14 @@ def detect_polarized_subgroups(
         The leaves (path, n, ndfu, p_tox, pole, stop_reason), and with
         return_tree=True also the nested root node.
     """
-    check_variant(variant)
+    crit = None
+    if criterion is None:
+        check_variant(variant)
+    else:
+        from polartox.criteria import get_criterion      # imported here: criteria.py imports this module
+        crit = get_criterion(criterion)
+        if crit.peg_variant is not None:                  # a PEG criterion: the tree's own PEG code, same numbers
+            variant, beta, crit = crit.peg_variant, crit.peg_beta, None
     theta_pole = theta_pole if theta_pole is not None else default_theta_pole(scale)
     n_total = len(data)
     leaves = []
@@ -231,7 +246,7 @@ def detect_polarized_subgroups(
             leaves.append(leaf)
             return leaf
 
-        best_dim, best_peg = None, 0
+        best_dim, best_peg, best_spread = None, 0, 0.0
         for dim in remaining_dims:
             codes = coded[dim][0][idx]
             present = codes >= 0
@@ -243,15 +258,19 @@ def detect_polarized_subgroups(
                 continue
 
             hists = _histograms(codes[present], ratings[present], k, scale)
-            group_ndfus = {g: _ndfu_from_counts(tuple(hists[g].tolist()), int(sizes[g]))
-                           for g in keep}
-            peg = _combine_peg(nd, group_ndfus, {g: int(sizes[g]) for g in keep},
-                               n, variant, beta)
+            if crit is None:
+                group_ndfus = {g: _ndfu_from_counts(tuple(hists[g].tolist()), int(sizes[g]))
+                               for g in keep}
+                peg = _combine_peg(nd, group_ndfus, {g: int(sizes[g]) for g in keep},
+                                   n, variant, beta)
+                spread = nd
+            else:
+                peg, spread = crit.score(counts, [hists[g] for g in keep])
             if peg > best_peg:
-                best_dim, best_peg = dim, peg
+                best_dim, best_peg, best_spread = dim, peg, spread
 
         if best_dim is not None and relative_h:
-            comparison_value = best_peg / nd if nd > 0 else 0
+            comparison_value = best_peg / best_spread if best_spread > 0 else 0
         else:
             comparison_value = best_peg
 
@@ -311,11 +330,11 @@ class PolarizedTree:
     @classmethod
     def build(cls, data, dims, min_size, h, max_depth, scale,
               theta_pole=None, theta_stop=0.15, variant="harmonic", beta=1.0,
-              relative_h=False, text_id=None, verbose=False):
+              relative_h=False, text_id=None, verbose=False, criterion=None):
         leaves, root = detect_polarized_subgroups(
             data, dims, min_size, h, max_depth, scale,
             theta_pole=theta_pole, theta_stop=theta_stop, variant=variant, beta=beta,
-            relative_h=relative_h, verbose=verbose, return_tree=True,
+            relative_h=relative_h, verbose=verbose, return_tree=True, criterion=criterion,
         )
         resolved_theta_pole = theta_pole if theta_pole is not None else default_theta_pole(scale)
         return cls(root, leaves, text_id=text_id, scale=scale, theta_pole=resolved_theta_pole)

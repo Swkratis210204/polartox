@@ -1,11 +1,13 @@
 """
-polartox.peg_comparison -- compare the PEG formulations on the same corpora.
+polartox.peg_comparison -- compare the PEG formulations (and other split criteria) on the same corpora.
 
-Everything is held fixed except the PEG formulation (`variant`): for every
-chosen setting (typically a row of PolarizedTreesBenchmark.top_configs_) and
-every corpus, one PolarizedTreesPipeline per formulation is run on the
-annotations of the corpus. Ground truth is optional, and it decides what
-PEGComparison can tell you.
+Everything is held fixed except the split score: for every chosen setting
+(typically a row of PolarizedTreesBenchmark.top_configs_) and every corpus, one
+PolarizedTreesPipeline per formulation is run on the annotations of the corpus.
+The scores compared are the PEG formulations ("min", "mean", ...) and, if you
+list them in `variants`, any criterion of polartox.criteria ("jsd", "kl",
+"variance_reduction", ... or your own): the tree is the same, only the score
+changes. Ground truth is optional, and it decides what PEGComparison can tell you.
 
 Always (no ground truth needed -- real data included):
 
@@ -18,7 +20,8 @@ Always (no ground truth needed -- real data included):
     dimension_usage()       how often every dimension splits, and splits first
     similarity()            how close are the trees of any two runs (every setting and
                             formulation): the ARI or the NMI of the groups they make of
-                            the annotators, the dimensions they split on, their first split
+                            the annotators, the dimensions they split on, their first split,
+                            the decisions they take at the nodes both reach
     ari_matrix()            ... the ARI between the formulations of one setting
     dims_agreement()        ... the same dimensions?
     first_split_agreement() ... the same first split?
@@ -49,8 +52,9 @@ import numpy as np
 import pandas as pd
 
 from polartox.benchmark import STAT_METRICS, STATS, as_text_id, normalize_ground_truth
+from polartox.criteria import get_criterion
 from polartox.pipeline import PolarizedTreesPipeline
-from polartox.polarized_tree import PEG_VARIANTS, check_variant, jaccard
+from polartox.polarized_tree import PEG_VARIANTS, jaccard
 
 __all__ = ["PEGComparison", "adjusted_rand_index", "normalized_mutual_information", "pairwise_ari", "tree_statistics"]
 
@@ -79,7 +83,7 @@ TREE_MORE = {
 }
 
 # Pipeline arguments that PEGComparison sets itself.
-_FIXED = {"self", "dims", "scale", "variant"}
+_FIXED = {"self", "dims", "scale", "variant", "criterion"}
 
 
 # ---------------------------------------------------------------------
@@ -325,6 +329,19 @@ def _as_corpora(corpora, dims):
     return checked
 
 
+def _decisions(tree):
+    """{path: the dimension the tree splits that node on, or None for a leaf}, for every node of a tree."""
+    out = {}
+
+    def walk(node):
+        out[tuple(node["path"])] = None if node["is_leaf"] else node["split_dim"]
+        for child in node.get("children", {}).values():
+            walk(child)
+
+    walk(tree.get_root())
+    return out
+
+
 def _in_order(table, levels, **orders):
     """`table` with its index levels in the given orders (the others sorted), not
     in order of appearance."""
@@ -389,24 +406,46 @@ class PEGComparison:
     dims, scale :
         As in PolarizedTreesPipeline.
     variants :
-        The formulations to compare (default: all of PEG_VARIANTS).
+        What to compare (default: all of PEG_VARIANTS): PEG formulations ("min", "mean",
+        "max", "weighted", "harmonic") and/or the criteria of polartox.criteria, by name
+        ("jsd", "kl", "variance_reduction", "wasserstein", "gain_ratio", "peg_min", ...),
+        as a Criterion, or as a function score(node, groups) -> (gain, spread). The tables
+        call every entry by its name (a function by its __name__).
+    thresholds :
+        {name: {"h": ..., "relative_h": ...}} for the criteria that are not PEG. A criterion
+        on another scale than nDFU cannot reuse the setting's `h`, so it runs with its
+        own: this entry, else the one stored with it in the registry (the one tuned on the
+        synthetic corpora), else the setting's. PEG formulations and "peg_*" criteria
+        always use the setting's.
 
         comparison = PEGComparison(corpora, dims=DIMS, scale=5)
         comparison.run(benchmark.top_configs_.head(3))
         comparison.overview()
 
+        comparison = PEGComparison(corpora, dims=DIMS, scale=3, variants=["min", "harmonic", "jsd", "kl"])
+
     Every table is keyed by `setting`: the index label of the row of the
     settings DataFrame, the position in a list, or 0 for a single dict.
     """
 
-    def __init__(self, corpora, dims, scale, variants=PEG_VARIANTS):
+    def __init__(self, corpora, dims, scale, variants=PEG_VARIANTS, thresholds=None):
         self.dims = list(dims)
         self.scale = scale
-        self.variants = list(variants)
-        for variant in self.variants:
-            check_variant(variant)
+        self.variants, self._criteria = [], {}      # names; the entries that are criteria rather than PEG variants
+        for entry in variants:
+            if isinstance(entry, str) and entry in PEG_VARIANTS:
+                self.variants.append(entry)
+            else:
+                crit = get_criterion(entry)
+                self.variants.append(crit.name)
+                self._criteria[crit.name] = crit
         if len(self.variants) < 2 or len(set(self.variants)) != len(self.variants):
-            raise ValueError("variants must be at least two different formulations.")
+            raise ValueError("variants must be at least two different formulations or criteria.")
+        self.thresholds = {name: dict(values) for name, values in (thresholds or {}).items()}
+        unknown = set(self.thresholds) - set(self._criteria)
+        if unknown:
+            raise ValueError(f"thresholds for {sorted(unknown)}: not criteria in `variants` "
+                             f"(PEG formulations use the setting's h and relative_h).")
 
         self.corpora = _as_corpora(corpora, self.dims)
 
@@ -421,7 +460,7 @@ class PEGComparison:
         return [name for name, (_, truth) in self.corpora.items() if truth is not None]
 
     @classmethod
-    def from_benchmark(cls, benchmark, variants=PEG_VARIANTS):
+    def from_benchmark(cls, benchmark, variants=PEG_VARIANTS, thresholds=None):
         """The corpora, dims and scale of a PolarizedTreesBenchmark. With `text_groups`
         every group becomes a corpus; without, there is one corpus, "all"."""
         data = benchmark.annotations
@@ -434,7 +473,8 @@ class PEGComparison:
                 group: (data[group_of == group], {t: truth[t] for t in data.loc[group_of == group, "text_id"].unique()})
                 for group in group_of.dropna().unique()
             }
-        return cls(corpora, dims=benchmark.pipeline.dims, scale=benchmark.pipeline.scale, variants=variants)
+        return cls(corpora, dims=benchmark.pipeline.dims, scale=benchmark.pipeline.scale,
+                   variants=variants, thresholds=thresholds)
 
     # -- running ------------------------------------------------------
 
@@ -452,7 +492,7 @@ class PEGComparison:
         # Every pipeline is built before any runs, so a bad setting fails at once.
         pipelines = {
             (setting, variant, corpus): PolarizedTreesPipeline(
-                dims=self.dims, scale=self.scale, variant=variant, **params
+                dims=self.dims, scale=self.scale, **self._pipeline_arguments(variant, params)
             )
             for setting, params in self.settings_.items()
             for variant in self.variants
@@ -474,6 +514,20 @@ class PEGComparison:
             if verbose:
                 print("done:", key)
         return self
+
+    def _pipeline_arguments(self, name, params):
+        """The pipeline arguments of one entry of `variants` under one setting."""
+        if name not in self._criteria:
+            return {"variant": name, **params}
+        crit = self._criteria[name]
+        args = dict(params)
+        if crit.family != "peg":                       # another scale than nDFU: its own threshold
+            own = self.thresholds.get(name, {})
+            for key, default in (("h", crit.h), ("relative_h", crit.relative_h)):
+                value = own.get(key, default)
+                if value is not None:
+                    args[key] = value
+        return {"criterion": crit, **args}
 
     def _require_run(self):
         if not self.runs_:
@@ -650,7 +704,7 @@ class PEGComparison:
             }
         return self._labels[key]
 
-    def similarity(self, measure="ari", setting=None):
+    def similarity(self, measure="ari", setting=None, corpus=None):
         """How close are the trees of two runs? A matrix over the runs, the mean over
         the texts that both analysed, then averaged over the corpora (1 on the
         diagonal, a higher value is a closer pair). A run is one formulation at one
@@ -664,11 +718,16 @@ class PEGComparison:
                    independent; not corrected for chance);
             "dims" the Jaccard of the sets of dimensions the two trees split on;
             "first_split" the share of texts whose trees start with the same dimension
-                   (two trees that never split agree).
+                   (two trees that never split agree);
+            "node" among the nodes that both trees reach (the same path), the share
+                   where they decide the same (the same dimension, or both stop).
+        corpus :
+            Only this corpus (default: the mean over all corpora).
         """
         self._require_run()
-        if measure not in ("ari", "nmi", "dims", "first_split"):
-            raise ValueError("measure must be 'ari', 'nmi', 'dims' or 'first_split'.")
+        if measure not in ("ari", "nmi", "dims", "first_split", "node"):
+            raise ValueError("measure must be 'ari', 'nmi', 'dims', 'first_split' or 'node'.")
+        names = list(self.corpora) if corpus is None else [self._one_corpus(corpus)]
         if setting is None:
             runs = [(s, v) for s in self.settings_ for v in self.variants]
             index = pd.MultiIndex.from_tuples(runs, names=["setting", "variant"])
@@ -684,10 +743,14 @@ class PEGComparison:
             trees = [self.runs_[run[0], run[1], corpus][0].trees_[text_id] for run in (run_a, run_b)]
             if measure == "dims":
                 return jaccard(*({dim for _, dim, _, _, _ in tree.internal_nodes()} for tree in trees))
+            if measure == "node":
+                decisions_a, decisions_b = (_decisions(tree) for tree in trees)
+                common = decisions_a.keys() & decisions_b.keys()
+                return float(np.mean([decisions_a[path] == decisions_b[path] for path in common]))
             return float(trees[0].get_root().get("split_dim") == trees[1].get_root().get("split_dim"))
 
         matrices = []
-        for corpus in self.corpora:
+        for corpus in names:
             trees = {run: set(self.runs_[run[0], run[1], corpus][0].trees_) for run in runs}
             matrix = np.eye(len(runs))
             for (i, run_a), (j, run_b) in itertools.combinations(enumerate(runs), 2):

@@ -1,6 +1,24 @@
-## [Unreleased]
+## [0.9.0]
+
+### Added
+
+- **`polartox.criteria`: the split score is pluggable.** A registry of split criteria with one signature,
+  `score(node, groups) -> (gain, spread)`: the five PEG formulations (`peg_*`), variance reduction, JSD (= entropy gain),
+  Wasserstein, gain ratio (C4.5) and KL from the node, each stored with the threshold used in the paper's comparison.
+  `register_criterion`, `get_criterion`, `available_criteria` and `criteria_table` are exported by `polartox`.
+- **`criterion=`** on `detect_polarized_subgroups`, `PolarizedTree.build` and `PolarizedTreesPipeline` (a registered name,
+  a `Criterion` or a function). `None` (default) is PEG exactly as before; the `peg_*` criteria give the trees of the matching
+  `variant`. With `relative_h` the comparison with `h` divides by the criterion's own spread.
+- **`PEGComparison`** accepts criteria next to the PEG formulations in `variants`, with `thresholds={name: {h, relative_h}}`
+  for the criteria that are not PEG (default: the registered, tuned threshold), a `"node"` measure in `similarity()`
+  (agreement of the decisions at the nodes both trees reach) and `corpus=` to restrict `similarity()` to one corpus.
 
 ### Changed
+
+- **`criteria_comparison/` moved to `modules/criteria_comparison/`**, next to the other modules, and its notebook is now short: it
+  calls `polartox.criteria` and `PEGComparison` instead of carrying its own copies of the criteria and of the tree builder (the
+  DICES loading stays in the notebook). It reproduces the saved result files (the same trees, residuals and agreements, to 1e-15).
+  `scripts/criteria.sh` runs it.
 
 - **The synthetic hyperparameter search now runs on all ten corpora (A to J)**, not only
   on A, B and C. `BENCHMARK_CORPORA` in `modules/benchmarks/benchmark_config.py` lists all ten, so

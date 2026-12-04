@@ -174,3 +174,17 @@ group, or one called `"all"`), `dims` and `scale` of a `PolarizedTreesBenchmark`
 
 The demo starts from `pip install polartox`; from a clone, use `pip install -e .`
 to run it against this repository.
+
+## Other split criteria
+
+`variants` is not limited to the PEG formulations: it also takes the criteria of `polartox.criteria` (by name, as a `Criterion`, or as a
+function `score(node, groups) -> (gain, spread)`), so a formulation can be compared with an established score in the same tree:
+
+```python
+comparison = PEGComparison(corpora, dims=DIMS, scale=3, variants=["min", "harmonic", "jsd", "kl"])
+comparison.run(setting)                  # PEG uses the setting's h; jsd and kl use their registered threshold
+comparison.similarity("node", setting=0) # also: "ari", "nmi", "dims", "first_split"; corpus="name" for one corpus
+```
+
+A criterion on another scale than nDFU cannot reuse the setting's `h`, so it runs with its own: `thresholds={"jsd": {"h": 0.05}}`, else the
+tuned value stored with it (`criteria_table()`). The paper's comparison on DICES is in [`modules/criteria_comparison/`](../criteria_comparison/README.md).
