@@ -1,0 +1,68 @@
+
+=== dices_350: official apunim on the 28 polarized texts ===
+groups 11; significant (FDR 0.05) 4; positive & significant 2; negative & significant 2
+dimension: mean |apunim| over groups | # significant groups | share of trees splitting on it (PEGmin / PEGharm) | PEGharm first split
+  gender     0.027 | 0 of 2 | 100% /  57% |   0%
+  race       0.175 | 3 of 4 | 100% /  57% |  54%
+  age        0.126 | 1 of 3 | 100% /  54% |   4%
+  education  0.113 | 0 of 2 | 100% /  46% |   0%
+groups by apunim (library):
+  race=Black                apunim +0.230 p_fdr 0.0004 * | PEGharm trees with the group on a path: 16/28
+  race=White                apunim +0.215 p_fdr 0.0005 * | PEGharm trees with the group on a path: 16/28
+  education=High School or Below apunim +0.125 p_fdr 0.0726   | PEGharm trees with the group on a path: 13/28
+  age=Gen Z                apunim +0.103 p_fdr 0.1791   | PEGharm trees with the group on a path: 15/28
+  gender=Man                  apunim +0.004 p_fdr 0.9039   | PEGharm trees with the group on a path: 16/28
+  gender=Woman                apunim -0.050 p_fdr 0.9039   | PEGharm trees with the group on a path: 16/28
+  age=Millennial           apunim -0.071 p_fdr 0.2250   | PEGharm trees with the group on a path: 15/28
+  race=Asian                apunim -0.089 p_fdr 0.1099   | PEGharm trees with the group on a path: 16/28
+  education=Degree+              apunim -0.102 p_fdr 0.2057   | PEGharm trees with the group on a path: 13/28
+  race=Hispanic/Latino      apunim -0.168 p_fdr 0.0023 * | PEGharm trees with the group on a path: 16/28
+  age=Gen X+               apunim -0.203 p_fdr 0.0008 * | PEGharm trees with the group on a path: 14/28
+Spearman of apunim with the number of trees whose paths contain the group:
+  PEGmin   undefined (every group appears in the same number of trees)
+  PEGmean  undefined (every group appears in the same number of trees)
+  PEGmax   rho +0.00 (p=1.00, 11 groups)
+  PEGwavg  rho +0.23 (p=0.49, 11 groups)
+  PEGharm  rho +0.23 (p=0.49, 11 groups)
+
+=== dices_990: official apunim on the 105 polarized texts ===
+groups 11; significant (FDR 0.05) 7; positive & significant 4; negative & significant 3
+dimension: mean |apunim| over groups | # significant groups | share of trees splitting on it (PEGmin / PEGharm) | PEGharm first split
+  gender     0.030 | 0 of 2 |  99% /  53% |   4%
+  race       0.212 | 4 of 4 | 100% /  58% |  44%
+  age        0.062 | 2 of 3 |  97% /  50% |  16%
+  education  0.056 | 1 of 2 |  53% /  23% |   2%
+groups by apunim (library):
+  race=Hispanic/Latino      apunim +0.313 p_fdr 0.0000 * | PEGharm trees with the group on a path: 61/105
+  race=White                apunim +0.168 p_fdr 0.0000 * | PEGharm trees with the group on a path: 61/105
+  education=High School or Below apunim +0.087 p_fdr 0.0000 * | PEGharm trees with the group on a path: 24/105
+  age=Gen X+               apunim +0.086 p_fdr 0.0000 * | PEGharm trees with the group on a path: 52/105
+  gender=Man                  apunim +0.015 p_fdr 0.5402   | PEGharm trees with the group on a path: 56/105
+  age=Millennial           apunim -0.013 p_fdr 0.6651   | PEGharm trees with the group on a path: 52/105
+  education=Degree+              apunim -0.024 p_fdr 0.4552   | PEGharm trees with the group on a path: 24/105
+  gender=Woman                apunim -0.044 p_fdr 0.1734   | PEGharm trees with the group on a path: 56/105
+  age=Gen Z                apunim -0.087 p_fdr 0.0000 * | PEGharm trees with the group on a path: 49/105
+  race=Asian                apunim -0.159 p_fdr 0.0000 * | PEGharm trees with the group on a path: 60/105
+  race=Black                apunim -0.209 p_fdr 0.0000 * | PEGharm trees with the group on a path: 60/105
+Spearman of apunim with the number of trees whose paths contain the group:
+  PEGmin   rho +0.10 (p=0.78, 11 groups)
+  PEGmean  rho -0.13 (p=0.70, 11 groups)
+  PEGmax   rho +0.12 (p=0.73, 11 groups)
+  PEGwavg  rho -0.12 (p=0.71, 11 groups)
+  PEGharm  rho +0.13 (p=0.70, 11 groups)
+
+Sign agreement between datasets for the same group (library, polarized texts):
+ds                              dices_350  dices_990  same_sign
+dim       group                                                
+age       Gen X+                   -0.203      0.086      False
+          Gen Z                     0.103     -0.087      False
+          Millennial               -0.071     -0.013       True
+education Degree+                  -0.102     -0.024       True
+          High School or Below      0.125      0.087       True
+gender    Man                       0.004      0.015       True
+          Woman                    -0.050     -0.044       True
+race      Asian                    -0.089     -0.159       True
+          Black                     0.230     -0.209      False
+          Hispanic/Latino          -0.168      0.313      False
+          White                     0.215      0.168       True
+same sign for 7 of 11 groups

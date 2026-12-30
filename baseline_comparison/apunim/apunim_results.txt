@@ -1,0 +1,48 @@
+
+=== dices_350: 28 polarized texts ===
+groups tested: 11; significant at 0.05: 10; Bonferroni: 10; positive and significant: 4
+per dimension: mean apunim over its groups, #groups significant (+ / -), share of trees (PEGmin, PEGharm) splitting on it, as first split (PEGharm)
+  gender     apunim -0.027 | sig +0 -1 of 2 | used 100% /  57% | first   0%
+  race       apunim +0.042 | sig +2 -2 of 4 | used 100% /  57% | first  54%
+  age        apunim -0.051 | sig +1 -2 of 3 | used 100% /  54% | first   4%
+  education  apunim +0.008 | sig +1 -1 of 2 | used 100% /  46% | first   0%
+top groups by apunim (significant):
+  race=Black: apunim +0.228 p=2.63e-52 over 28 items
+  race=White: apunim +0.214 p=3.43e-51 over 28 items
+  education=High School or Below: apunim +0.123 p=1.06e-31 over 28 items
+  age=Gen Z: apunim +0.108 p=7.73e-40 over 28 items
+  age=Millennial: apunim -0.054 p=6.68e-13 over 28 items
+  gender=Woman: apunim -0.057 p=5.08e-21 over 28 items
+rank agreement between apunim of a group and how often the trees put that group on a path (Spearman):
+  PEGmin   rho +nan (p=nan, 11 groups)
+  PEGmean  rho +nan (p=nan, 11 groups)
+  PEGmax   rho +0.00 (p=1, 11 groups)
+  PEGwavg  rho +0.23 (p=0.49, 11 groups)
+  PEGharm  rho +0.19 (p=0.57, 11 groups)
+groups that are significant in apunim but rare in the trees (PEGharm, < 10% of texts) and the reverse:
+  apunim yes, tree rare: []
+  tree common (>=50% of texts), apunim no/neg: ['gender=Man', 'gender=Woman', 'race=Asian', 'race=Hispanic/Latino', 'age=Gen X+', 'age=Millennial']
+
+=== dices_990: 105 polarized texts ===
+groups tested: 11; significant at 0.05: 11; Bonferroni: 11; positive and significant: 5
+per dimension: mean apunim over its groups, #groups significant (+ / -), share of trees (PEGmin, PEGharm) splitting on it, as first split (PEGharm)
+  gender     apunim -0.014 | sig +1 -1 of 2 | used  99% /  53% | first   4%
+  race       apunim +0.031 | sig +2 -2 of 4 | used 100% /  58% | first  44%
+  age        apunim -0.004 | sig +1 -2 of 3 | used  97% /  50% | first  16%
+  education  apunim +0.038 | sig +1 -1 of 2 | used  53% /  23% | first   2%
+top groups by apunim (significant):
+  race=Hispanic/Latino: apunim +0.320 p=1.33e-87 over 105 items
+  race=White: apunim +0.169 p=6.79e-66 over 105 items
+  education=High School or Below: apunim +0.099 p=6.08e-41 over 105 items
+  age=Gen X+: apunim +0.095 p=5.56e-42 over 105 items
+  gender=Man: apunim +0.017 p=1.91e-06 over 105 items
+  age=Millennial: apunim -0.015 p=2.74e-08 over 105 items
+rank agreement between apunim of a group and how often the trees put that group on a path (Spearman):
+  PEGmin   rho +0.10 (p=0.78, 11 groups)
+  PEGmean  rho -0.13 (p=0.7, 11 groups)
+  PEGmax   rho +0.12 (p=0.73, 11 groups)
+  PEGwavg  rho -0.12 (p=0.71, 11 groups)
+  PEGharm  rho +0.13 (p=0.7, 11 groups)
+groups that are significant in apunim but rare in the trees (PEGharm, < 10% of texts) and the reverse:
+  apunim yes, tree rare: []
+  tree common (>=50% of texts), apunim no/neg: ['gender=Woman', 'race=Asian', 'race=Black']

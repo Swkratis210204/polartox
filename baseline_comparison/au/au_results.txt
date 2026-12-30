@@ -1,0 +1,70 @@
+
+=== DICES-350: 28 polarized texts ===
+texts with >=1 testable dimension: 28
+au_strict_raw_dims     texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_strict_dims         texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_raw_dims    texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_dims        texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+per dimension, texts explained (strict raw / strict / relaxed):
+  gender       0 /   0 /   0   (testable in 28 texts, mean max group nDFU 0.68)
+  race         0 /   0 /   0   (testable in 28 texts, mean max group nDFU 0.79)
+  age          0 /   0 /   0   (testable in 28 texts, mean max group nDFU 0.73)
+  education    0 /   0 /   0   (testable in 28 texts, mean max group nDFU 0.63)
+mean explained share of the dimension AU flags (relaxed) vs best single dimension:
+  flagged (text,dim) pairs: 0; their mean explained share nan%; best single dimension over all texts 12.9%
+agreement with the trees (relaxed AU):
+  min   tree splits & AU flags:   0 | tree splits, AU nothing:  28 | AU flags, tree unsplit:   0 | neither:   0 | first split among AU dims: nan% | trees with >1 dimension: 28
+  mean  tree splits & AU flags:   0 | tree splits, AU nothing:  27 | AU flags, tree unsplit:   0 | neither:   1 | first split among AU dims: nan% | trees with >1 dimension: 27
+  max   tree splits & AU flags:   0 | tree splits, AU nothing:  25 | AU flags, tree unsplit:   0 | neither:   3 | first split among AU dims: nan% | trees with >1 dimension: 25
+  wavg  tree splits & AU flags:   0 | tree splits, AU nothing:   7 | AU flags, tree unsplit:   0 | neither:  21 | first split among AU dims: nan% | trees with >1 dimension: 5
+  harm  tree splits & AU flags:   0 | tree splits, AU nothing:  16 | AU flags, tree unsplit:   0 | neither:  12 | first split among AU dims: nan% | trees with >1 dimension: 16
+
+=== DICES-990: 105 polarized texts ===
+texts with >=1 testable dimension: 105
+au_strict_raw_dims     texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_strict_dims         texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_raw_dims    texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_dims        texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+per dimension, texts explained (strict raw / strict / relaxed):
+  gender       0 /   0 /   0   (testable in 105 texts, mean max group nDFU 0.61)
+  race         0 /   0 /   0   (testable in 105 texts, mean max group nDFU 0.74)
+  age          0 /   0 /   0   (testable in 105 texts, mean max group nDFU 0.68)
+  education    0 /   0 /   0   (testable in 105 texts, mean max group nDFU 0.58)
+mean explained share of the dimension AU flags (relaxed) vs best single dimension:
+  flagged (text,dim) pairs: 0; their mean explained share nan%; best single dimension over all texts 12.3%
+agreement with the trees (relaxed AU):
+  min   tree splits & AU flags:   0 | tree splits, AU nothing: 105 | AU flags, tree unsplit:   0 | neither:   0 | first split among AU dims: nan% | trees with >1 dimension: 105
+  mean  tree splits & AU flags:   0 | tree splits, AU nothing: 105 | AU flags, tree unsplit:   0 | neither:   0 | first split among AU dims: nan% | trees with >1 dimension: 105
+  max   tree splits & AU flags:   0 | tree splits, AU nothing:  97 | AU flags, tree unsplit:   0 | neither:   8 | first split among AU dims: nan% | trees with >1 dimension: 96
+  wavg  tree splits & AU flags:   0 | tree splits, AU nothing:  39 | AU flags, tree unsplit:   0 | neither:  66 | first split among AU dims: nan% | trees with >1 dimension: 32
+  harm  tree splits & AU flags:   0 | tree splits, AU nothing:  69 | AU flags, tree unsplit:   0 | neither:  36 | first split among AU dims: nan% | trees with >1 dimension: 63
+
+=== Pooled: 133 polarized texts ===
+texts with >=1 testable dimension: 133
+au_strict_raw_dims     texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_strict_dims         texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_raw_dims    texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+au_relaxed_dims        texts explained by >=1 dim:    0 ( 0.0%)   by >=2 dims:   0
+per dimension, texts explained (strict raw / strict / relaxed):
+  gender       0 /   0 /   0   (testable in 133 texts, mean max group nDFU 0.62)
+  race         0 /   0 /   0   (testable in 133 texts, mean max group nDFU 0.75)
+  age          0 /   0 /   0   (testable in 133 texts, mean max group nDFU 0.69)
+  education    0 /   0 /   0   (testable in 133 texts, mean max group nDFU 0.59)
+mean explained share of the dimension AU flags (relaxed) vs best single dimension:
+  flagged (text,dim) pairs: 0; their mean explained share nan%; best single dimension over all texts 12.4%
+agreement with the trees (relaxed AU):
+  min   tree splits & AU flags:   0 | tree splits, AU nothing: 133 | AU flags, tree unsplit:   0 | neither:   0 | first split among AU dims: nan% | trees with >1 dimension: 133
+  mean  tree splits & AU flags:   0 | tree splits, AU nothing: 132 | AU flags, tree unsplit:   0 | neither:   1 | first split among AU dims: nan% | trees with >1 dimension: 132
+  max   tree splits & AU flags:   0 | tree splits, AU nothing: 122 | AU flags, tree unsplit:   0 | neither:  11 | first split among AU dims: nan% | trees with >1 dimension: 121
+  wavg  tree splits & AU flags:   0 | tree splits, AU nothing:  46 | AU flags, tree unsplit:   0 | neither:  87 | first split among AU dims: nan% | trees with >1 dimension: 37
+  harm  tree splits & AU flags:   0 | tree splits, AU nothing:  85 | AU flags, tree unsplit:   0 | neither:  48 | first split among AU dims: nan% | trees with >1 dimension: 79
+
+=== AU tolerance sweep (pooled, min group size as the trees) ===
+lowest over dimensions of the highest group nDFU, per text: min 0.31, quartiles [0.4, 0.5, 0.62], max 0.90
+  tolerance 0.00: AU explains   0 of 133 texts ( 0.0%)
+  tolerance 0.10: AU explains   0 of 133 texts ( 0.0%)
+  tolerance 0.20: AU explains   0 of 133 texts ( 0.0%)
+  tolerance 0.30: AU explains   0 of 133 texts ( 0.0%)
+  tolerance 0.40: AU explains  32 of 133 texts (24.1%)
+  tolerance 0.50: AU explains  62 of 133 texts (46.6%)
+  tolerance 0.60: AU explains  96 of 133 texts (72.2%)
